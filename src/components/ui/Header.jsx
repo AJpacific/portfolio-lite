@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../AppIcon';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const isHomepage =
+    pathname === '/' || pathname === '/homepage-interactive-developer-portfolio';
+  const isOneGramRoute = pathname.startsWith('/onegram');
 
   const navigationItems = [
     { name: 'Home', href: '#hero' },
@@ -28,14 +34,20 @@ const Header = () => {
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
   const closeMenu = () => setIsMenuOpen(false);
 
+  const getNavHref = (href) => (isHomepage ? href : `/${href}`);
+
   const scrollToSection = (e, href) => {
     e.preventDefault();
     closeMenu();
-    const id = href.replace('#', '');
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (isHomepage) {
+      const id = href.replace('#', '');
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
     }
+    navigate(`/${href}`);
   };
 
   return (
@@ -58,17 +70,28 @@ const Header = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center space-x-8">
+            <nav aria-label="Primary" className="hidden lg:flex items-center space-x-5 xl:space-x-8">
               {navigationItems.map((item) => (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={getNavHref(item.href)}
                   onClick={(e) => scrollToSection(e, item.href)}
-                  className="text-body-sm text-apple-gray-600 hover:text-apple-gray-800 transition-colors duration-300 font-medium"
+                  className="text-body-sm text-apple-gray-600 hover:text-apple-gray-800 transition-colors duration-300 font-medium whitespace-nowrap"
                 >
                   {item.name}
                 </a>
               ))}
+              <Link
+                to="/onegram"
+                aria-current={pathname === '/onegram' ? 'page' : undefined}
+                className={`text-body-sm font-semibold text-apple-blue-dark border rounded-full px-3.5 py-1 transition-all duration-300 whitespace-nowrap ${
+                  isOneGramRoute
+                    ? 'bg-apple-blue/15 border-apple-blue/35'
+                    : 'bg-apple-blue/10 border-apple-blue/20 hover:bg-apple-blue/15 hover:border-apple-blue/30'
+                }`}
+              >
+                OneGram
+              </Link>
             </nav>
 
             {/* Desktop CTA */}
@@ -110,11 +133,11 @@ const Header = () => {
         />
 
         {/* Menu Content */}
-        <div className="relative flex flex-col items-center justify-center h-full space-y-8">
+        <div className="relative flex flex-col items-center justify-center h-full space-y-6 sm:space-y-8 overflow-y-auto py-20">
           {navigationItems.map((item, index) => (
             <a
               key={item.href}
-              href={item.href}
+              href={getNavHref(item.href)}
               onClick={(e) => scrollToSection(e, item.href)}
               className={`text-3xl font-semibold text-apple-gray-800 hover:text-apple-blue transition-all duration-300 ${isMenuOpen
                 ? 'opacity-100 translate-y-0'
@@ -127,6 +150,24 @@ const Header = () => {
               {item.name}
             </a>
           ))}
+          <Link
+            to="/onegram"
+            onClick={closeMenu}
+            aria-current={pathname === '/onegram' ? 'page' : undefined}
+            className={`text-2xl font-semibold text-apple-blue-dark border rounded-full px-6 py-2 transition-all duration-300 ${
+              isOneGramRoute
+                ? 'bg-apple-blue/15 border-apple-blue/35'
+                : 'bg-apple-blue/10 border-apple-blue/20 hover:bg-apple-blue/15 hover:border-apple-blue/30'
+            } ${isMenuOpen
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-4'
+              }`}
+            style={{
+              transitionDelay: isMenuOpen ? `${navigationItems.length * 60}ms` : '0ms',
+            }}
+          >
+            OneGram
+          </Link>
           <a
             href="mailto:aj4ashutoshjha@gmail.com"
             onClick={closeMenu}
@@ -135,7 +176,7 @@ const Header = () => {
               : 'opacity-0 translate-y-4'
               }`}
             style={{
-              transitionDelay: isMenuOpen ? `${navigationItems.length * 60}ms` : '0ms',
+              transitionDelay: isMenuOpen ? `${(navigationItems.length + 1) * 60}ms` : '0ms',
             }}
           >
             Get in Touch

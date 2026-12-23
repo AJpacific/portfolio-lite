@@ -5,6 +5,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import Header from "./components/ui/Header";
 import NotFound from "./pages/NotFound";
 import HomepageInteractiveDeveloperPortfolio from "./pages/homepage-interactive-developer-portfolio";
+import OneGramPage from "./pages/onegram";
+import OneGramPrivacyPage from "./pages/onegram/privacy";
 
 // Component to handle external redirects
 const RedirectToExternal = ({ url }) => {
@@ -24,6 +26,8 @@ const Routes = () => {
         <RouterRoutes>
           <Route path="/" element={<HomepageInteractiveDeveloperPortfolio />} />
           <Route path="/homepage-interactive-developer-portfolio" element={<HomepageInteractiveDeveloperPortfolio />} />
+          <Route path="/onegram" element={<OneGramPage />} />
+          <Route path="/onegram/privacy" element={<OneGramPrivacyPage />} />
 
           {/* Social Redirects */}
           <Route path="/linkedin" element={<RedirectToExternal url="http://www.linkedin.com/in/ajpacific" />} />
